@@ -18,9 +18,13 @@ interface SettingsRepository {
 
     val sortOption: Flow<SortOption>
 
+    val reminderEnabled: Flow<Boolean>
+
     suspend fun setDarkTheme(darkTheme: Boolean?)
 
     suspend fun setSortOption(sortOption: SortOption)
+
+    suspend fun setReminderEnabled(enabled: Boolean)
 
     suspend fun resetSettings()
 }
@@ -37,6 +41,9 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
                 ?: SortOption.RECENTLY_ADDED
         }
 
+    override val reminderEnabled: Flow<Boolean> =
+        dataStore.data.map { prefs -> prefs[REMINDER_ENABLED] ?: false }
+
     override suspend fun setDarkTheme(darkTheme: Boolean?) {
         dataStore.edit { prefs ->
             if (darkTheme == null) prefs.remove(DARK_THEME) else prefs[DARK_THEME] = darkTheme
@@ -47,6 +54,10 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         dataStore.edit { prefs -> prefs[SORT_OPTION] = sortOption.name }
     }
 
+    override suspend fun setReminderEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[REMINDER_ENABLED] = enabled }
+    }
+
     override suspend fun resetSettings() {
         dataStore.edit { prefs -> prefs.clear() }
     }
@@ -54,5 +65,6 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
     private companion object {
         val DARK_THEME = booleanPreferencesKey("dark_theme")
         val SORT_OPTION = stringPreferencesKey("sort_option")
+        val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
     }
 }
