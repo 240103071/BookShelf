@@ -10,6 +10,8 @@ import kz.mitu.bookshelf.data.repository.FakeBookRepository
 import kz.mitu.bookshelf.data.settings.FakeSettingsRepository
 import kz.mitu.bookshelf.reminder.FakeReminderScheduler
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -93,5 +95,61 @@ class SettingsViewModelTest {
         bookRepository.deleteBook(1)
 
         assertEquals(5, viewModel.uiState.value.bookCount)
+    }
+
+    @Test
+    fun reminder_isOffByDefault() = runTest {
+        val scheduler = FakeReminderScheduler()
+        val viewModel = SettingsViewModel(FakeSettingsRepository(), FakeBookRepository(), scheduler)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        assertFalse(viewModel.uiState.value.reminderEnabled)
+        assertFalse(scheduler.isScheduled)
+    }
+
+    @Test
+    fun enablingReminder_savesSettingAndSchedulesWork() = runTest {
+        val repository = FakeSettingsRepository()
+        val scheduler = FakeReminderScheduler()
+        val viewModel = SettingsViewModel(repository, FakeBookRepository(), scheduler)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.onReminderEnabledChange(true)
+
+        assertTrue(repository.currentReminderEnabled)
+        assertTrue(viewModel.uiState.value.reminderEnabled)
+        assertTrue(scheduler.isScheduled)
+        assertEquals(1, scheduler.scheduleCalls)
+    }
+
+    @Test
+    fun disablingReminder_savesSettingAndCancelsWork() = runTest {
+        val repository = FakeSettingsRepository(reminderEnabled = true)
+        val scheduler = FakeReminderScheduler(scheduled = true)
+        val viewModel = SettingsViewModel(repository, FakeBookRepository(), scheduler)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        assertTrue(viewModel.uiState.value.reminderEnabled)
+
+        viewModel.onReminderEnabledChange(false)
+
+        assertFalse(repository.currentReminderEnabled)
+        assertFalse(viewModel.uiState.value.reminderEnabled)
+        assertFalse(scheduler.isScheduled)
+        assertEquals(1, scheduler.cancelCalls)
+    }
+
+    @Test
+    fun resetSettings_turnsReminderOffAndCancelsWork() = runTest {
+        val repository = FakeSettingsRepository(reminderEnabled = true)
+        val scheduler = FakeReminderScheduler(scheduled = true)
+        val viewModel = SettingsViewModel(repository, FakeBookRepository(), scheduler)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        viewModel.onResetSettings()
+
+        assertFalse(repository.currentReminderEnabled)
+        assertFalse(viewModel.uiState.value.reminderEnabled)
+        assertFalse(scheduler.isScheduled)
     }
 }
