@@ -35,4 +35,7 @@ interface BookDao {
 
     @Query("SELECT COUNT(*) FROM books")
     fun observeCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM books WHERE status = :status")
+    suspend fun countByStatus(status: String): Int
 }

@@ -18,4 +18,6 @@ interface BookRepository {
     suspend fun deleteBook(id: Int)
 
     suspend fun updateStatus(id: Int, status: BookStatus)
+
+    suspend fun countByStatus(status: BookStatus): Int
 }

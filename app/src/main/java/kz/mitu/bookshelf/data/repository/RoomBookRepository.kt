@@ -31,4 +31,7 @@ class RoomBookRepository(private val bookDao: BookDao) : BookRepository {
     override suspend fun updateStatus(id: Int, status: BookStatus) {
         bookDao.updateStatus(id, status.name)
     }
+
+    override suspend fun countByStatus(status: BookStatus): Int =
+        bookDao.countByStatus(status.name)
 }

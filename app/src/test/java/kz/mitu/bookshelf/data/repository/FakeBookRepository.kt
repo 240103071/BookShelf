@@ -36,4 +36,7 @@ class FakeBookRepository(initialBooks: List<Book> = sampleBooks) : BookRepositor
     override suspend fun updateStatus(id: Int, status: BookStatus) {
         _books.update { list -> list.map { if (it.id == id) it.copy(status = status) else it } }
     }
+
+    override suspend fun countByStatus(status: BookStatus): Int =
+        _books.value.count { it.status == status }
 }
