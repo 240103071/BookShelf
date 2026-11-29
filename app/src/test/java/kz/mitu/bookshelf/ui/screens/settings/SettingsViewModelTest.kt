@@ -8,6 +8,7 @@ import kz.mitu.bookshelf.MainDispatcherRule
 import kz.mitu.bookshelf.data.model.SortOption
 import kz.mitu.bookshelf.data.repository.FakeBookRepository
 import kz.mitu.bookshelf.data.settings.FakeSettingsRepository
+import kz.mitu.bookshelf.reminder.FakeReminderScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -20,7 +21,7 @@ class SettingsViewModelTest {
 
     @Test
     fun initialState_followsSystemTheme_andRecentlyAddedSort() = runTest {
-        val viewModel = SettingsViewModel(FakeSettingsRepository(), FakeBookRepository())
+        val viewModel = SettingsViewModel(FakeSettingsRepository(), FakeBookRepository(), FakeReminderScheduler())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         assertNull(viewModel.uiState.value.darkTheme)
@@ -30,7 +31,7 @@ class SettingsViewModelTest {
     @Test
     fun savedSettings_areShown() = runTest {
         val repository = FakeSettingsRepository(darkTheme = true, sortOption = SortOption.RATING)
-        val viewModel = SettingsViewModel(repository, FakeBookRepository())
+        val viewModel = SettingsViewModel(repository, FakeBookRepository(), FakeReminderScheduler())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         assertEquals(true, viewModel.uiState.value.darkTheme)
@@ -40,7 +41,7 @@ class SettingsViewModelTest {
     @Test
     fun darkThemeChange_isSavedAndShown() = runTest {
         val repository = FakeSettingsRepository()
-        val viewModel = SettingsViewModel(repository, FakeBookRepository())
+        val viewModel = SettingsViewModel(repository, FakeBookRepository(), FakeReminderScheduler())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         viewModel.onDarkThemeChange(false)
@@ -58,7 +59,7 @@ class SettingsViewModelTest {
     @Test
     fun sortOptionChange_isSavedAndShown() = runTest {
         val repository = FakeSettingsRepository()
-        val viewModel = SettingsViewModel(repository, FakeBookRepository())
+        val viewModel = SettingsViewModel(repository, FakeBookRepository(), FakeReminderScheduler())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         viewModel.onSortOptionChange(SortOption.TITLE)
@@ -70,7 +71,7 @@ class SettingsViewModelTest {
     @Test
     fun resetSettings_restoresDefaults() = runTest {
         val repository = FakeSettingsRepository(darkTheme = true, sortOption = SortOption.TITLE)
-        val viewModel = SettingsViewModel(repository, FakeBookRepository())
+        val viewModel = SettingsViewModel(repository, FakeBookRepository(), FakeReminderScheduler())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         viewModel.onResetSettings()
@@ -84,7 +85,7 @@ class SettingsViewModelTest {
     @Test
     fun bookCount_updatesWhenLibraryChanges() = runTest {
         val bookRepository = FakeBookRepository()
-        val viewModel = SettingsViewModel(FakeSettingsRepository(), bookRepository)
+        val viewModel = SettingsViewModel(FakeSettingsRepository(), bookRepository, FakeReminderScheduler())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
 
         assertEquals(6, viewModel.uiState.value.bookCount)

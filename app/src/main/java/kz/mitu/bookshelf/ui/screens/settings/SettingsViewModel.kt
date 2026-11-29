@@ -15,23 +15,32 @@ import kz.mitu.bookshelf.BookShelfApp
 import kz.mitu.bookshelf.data.model.SortOption
 import kz.mitu.bookshelf.data.repository.BookRepository
 import kz.mitu.bookshelf.data.settings.SettingsRepository
+import kz.mitu.bookshelf.reminder.ReminderScheduler
 
 data class SettingsUiState(
     val darkTheme: Boolean? = null,
     val sortOption: SortOption = SortOption.RECENTLY_ADDED,
-    val bookCount: Int = 0
+    val bookCount: Int = 0,
+    val reminderEnabled: Boolean = false
 )
 
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
-    bookRepository: BookRepository
+    bookRepository: BookRepository,
+    private val reminderScheduler: ReminderScheduler
 ) : ViewModel() {
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsRepository.darkTheme,
         settingsRepository.sortOption,
-        bookRepository.bookCount
-    ) { darkTheme, sortOption, bookCount ->
-        SettingsUiState(darkTheme = darkTheme, sortOption = sortOption, bookCount = bookCount)
+        bookRepository.bookCount,
+        settingsRepository.reminderEnabled
+    ) { darkTheme, sortOption, bookCount, reminderEnabled ->
+        SettingsUiState(
+            darkTheme = darkTheme,
+            sortOption = sortOption,
+            bookCount = bookCount,
+            reminderEnabled = reminderEnabled
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -46,15 +55,30 @@ class SettingsViewModel(
         viewModelScope.launch { settingsRepository.setSortOption(sortOption) }
     }
 
+    fun onReminderEnabledChange(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setReminderEnabled(enabled)
+            if (enabled) reminderScheduler.schedule() else reminderScheduler.cancel()
+        }
+    }
+
     fun onResetSettings() {
-        viewModelScope.launch { settingsRepository.resetSettings() }
+        viewModelScope.launch {
+            settingsRepository.resetSettings()
+            // The reminder is off by default, so stop the scheduled work too.
+            reminderScheduler.cancel()
+        }
     }
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as BookShelfApp
-                SettingsViewModel(app.settingsRepository, app.bookRepository)
+                SettingsViewModel(
+                    app.settingsRepository,
+                    app.bookRepository,
+                    app.reminderScheduler
+                )
             }
         }
     }
