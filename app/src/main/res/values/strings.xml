@@ -82,4 +82,13 @@
     <string name="error_server">The server is not responding. Please try again later.</string>
     <string name="error_unknown">Something went wrong. Please try again.</string>
     <string name="retry">Retry</string>
+
+    <string name="reminder_channel_name">Reading reminders</string>
+    <string name="reminder_channel_description">A daily reminder to read a few pages</string>
+    <string name="reminder_title">Time to read</string>
+    <plurals name="reminder_reading_message">
+        <item quantity="one">You are reading %1$d book right now. Read a few pages today!</item>
+        <item quantity="other">You are reading %1$d books right now. Read a few pages today!</item>
+    </plurals>
+    <string name="reminder_no_books_message">Pick a book from your shelf and read a few pages today!</string>
 </resources>

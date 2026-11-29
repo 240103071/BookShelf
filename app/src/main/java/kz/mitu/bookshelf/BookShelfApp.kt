@@ -12,6 +12,7 @@ import kz.mitu.bookshelf.data.repository.BookRepository
 import kz.mitu.bookshelf.data.repository.RoomBookRepository
 import kz.mitu.bookshelf.data.settings.DataStoreSettingsRepository
 import kz.mitu.bookshelf.data.settings.SettingsRepository
+import kz.mitu.bookshelf.reminder.ReminderNotifications
 
 class BookShelfApp : Application() {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -24,6 +25,7 @@ class BookShelfApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        ReminderNotifications.createChannel(this)
         seedDatabaseIfEmpty()
     }
 
