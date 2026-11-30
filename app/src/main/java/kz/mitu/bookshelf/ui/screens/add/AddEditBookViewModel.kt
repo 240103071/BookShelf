@@ -31,7 +31,9 @@ data class AddEditUiState(
     val description: String = "",
     val titleError: Boolean = false,
     val authorError: Boolean = false,
-    val pagesError: Boolean = false
+    val pagesError: Boolean = false,
+    val isSaving: Boolean = false,
+    val isSaved: Boolean = false
 )
 
 class AddEditBookViewModel(
@@ -83,8 +85,14 @@ class AddEditBookViewModel(
     fun onDescriptionChange(value: String) =
         _uiState.update { it.copy(description = value) }
 
+    /**
+     * Validates the form and starts saving. Returns false when the form is invalid.
+     * The screen should close when [AddEditUiState.isSaved] becomes true, not right away:
+     * closing it immediately cancels viewModelScope and the write could be lost.
+     */
     fun save(): Boolean {
         val state = _uiState.value
+        if (state.isSaving || state.isSaved) return true
         val pages = state.pages.trim().toIntOrNull()
         val titleError = state.title.isBlank()
         val authorError = state.author.isBlank()
@@ -107,8 +115,10 @@ class AddEditBookViewModel(
             status = state.status,
             description = state.description.trim()
         )
+        _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             if (state.isEditMode) repository.updateBook(book) else repository.addBook(book)
+            _uiState.update { it.copy(isSaving = false, isSaved = true) }
         }
         return true
     }

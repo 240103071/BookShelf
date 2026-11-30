@@ -122,6 +122,25 @@ class AddEditBookViewModelTest {
         assertEquals(4, added.rating)
         assertEquals(BookStatus.READING, added.status)
         assertEquals("Desert planet", added.description)
+        assertTrue(state.isSaved)
+    }
+
+    @Test
+    fun save_withInvalidForm_doesNotMarkSaved() {
+        assertFalse(viewModel.save())
+
+        assertFalse(state.isSaved)
+    }
+
+    @Test
+    fun save_calledTwice_addsBookOnlyOnce() {
+        val sizeBefore = repository.currentBooks.size
+        fillValidForm()
+
+        assertTrue(viewModel.save())
+        assertTrue(viewModel.save())
+
+        assertEquals(sizeBefore + 1, repository.currentBooks.size)
     }
 
     @Test

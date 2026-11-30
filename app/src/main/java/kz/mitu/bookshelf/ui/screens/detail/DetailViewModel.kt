@@ -8,8 +8,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kz.mitu.bookshelf.data.model.Book
@@ -32,6 +34,11 @@ class DetailViewModel(
         initialValue = null
     )
 
+    private val _isDeleted = MutableStateFlow(false)
+
+    /** True after the book is removed from Room; the screen closes then. */
+    val isDeleted: StateFlow<Boolean> = _isDeleted.asStateFlow()
+
     fun changeStatus(status: BookStatus) {
         viewModelScope.launch { repository.updateStatus(bookId, status) }
     }
@@ -42,7 +49,10 @@ class DetailViewModel(
     }
 
     fun deleteBook() {
-        viewModelScope.launch { repository.deleteBook(bookId) }
+        viewModelScope.launch {
+            repository.deleteBook(bookId)
+            _isDeleted.value = true
+        }
     }
 
     companion object {

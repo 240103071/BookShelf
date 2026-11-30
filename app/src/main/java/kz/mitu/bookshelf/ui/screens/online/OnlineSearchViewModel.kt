@@ -85,7 +85,13 @@ class OnlineSearchViewModel(
         if (book.key in _uiState.value.addedKeys) return
         _uiState.update { it.copy(addedKeys = it.addedKeys + book.key) }
         viewModelScope.launch {
-            bookRepository.addBook(book.toBook())
+            try {
+                bookRepository.addBook(book.toBook())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(addedKeys = it.addedKeys - book.key) }
+            }
         }
     }
 

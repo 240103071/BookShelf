@@ -7,8 +7,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kz.mitu.bookshelf.data.local.BookDatabase
-import kz.mitu.bookshelf.data.local.sampleBooks
-import kz.mitu.bookshelf.data.local.toEntity
 import kz.mitu.bookshelf.data.repository.BookRepository
 import kz.mitu.bookshelf.data.repository.RoomBookRepository
 import kz.mitu.bookshelf.data.settings.DataStoreSettingsRepository
@@ -31,22 +29,12 @@ class BookShelfApp : Application() {
     override fun onCreate() {
         super.onCreate()
         ReminderNotifications.createChannel(this)
-        seedDatabaseIfEmpty()
         restoreReminder()
     }
 
     private fun restoreReminder() {
         applicationScope.launch {
             if (settingsRepository.reminderEnabled.first()) reminderScheduler.schedule()
-        }
-    }
-
-    private fun seedDatabaseIfEmpty() {
-        applicationScope.launch {
-            val dao = database.bookDao()
-            if (dao.count() == 0) {
-                dao.insertAll(sampleBooks.map { it.copy(id = 0).toEntity() })
-            }
         }
     }
 }

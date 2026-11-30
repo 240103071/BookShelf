@@ -1,6 +1,7 @@
 package kz.mitu.bookshelf.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,6 +65,11 @@ fun AppNavHost(
         ) {
             val viewModel: DetailViewModel = viewModel(factory = DetailViewModel.Factory)
             val book by viewModel.book.collectAsStateWithLifecycle()
+            val isDeleted by viewModel.isDeleted.collectAsStateWithLifecycle()
+
+            LaunchedEffect(isDeleted) {
+                if (isDeleted) navController.popBackStack()
+            }
 
             BookDetailScreen(
                 book = book,
@@ -73,10 +79,7 @@ fun AppNavHost(
                 },
                 onStatusChange = viewModel::changeStatus,
                 onRatingChange = viewModel::updateRating,
-                onDeleteClick = {
-                    viewModel.deleteBook()
-                    navController.popBackStack()
-                }
+                onDeleteClick = viewModel::deleteBook
             )
         }
 
@@ -142,6 +145,10 @@ private fun AddEditDestination(onDone: () -> Unit) {
     val viewModel: AddEditBookViewModel = viewModel(factory = AddEditBookViewModel.Factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    LaunchedEffect(state.isSaved) {
+        if (state.isSaved) onDone()
+    }
+
     AddEditBookScreen(
         isEditMode = state.isEditMode,
         title = state.title,
@@ -161,7 +168,7 @@ private fun AddEditDestination(onDone: () -> Unit) {
         onRatingChange = viewModel::onRatingChange,
         onStatusChange = viewModel::onStatusChange,
         onDescriptionChange = viewModel::onDescriptionChange,
-        onSaveClick = { if (viewModel.save()) onDone() },
+        onSaveClick = { viewModel.save() },
         onBackClick = onDone
     )
 }
