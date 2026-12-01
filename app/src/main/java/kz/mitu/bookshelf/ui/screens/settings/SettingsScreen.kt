@@ -9,22 +9,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import kz.mitu.bookshelf.R
 import kz.mitu.bookshelf.data.model.SortOption
+import kz.mitu.bookshelf.reminder.rememberNotificationPermissionRequest
 import kz.mitu.bookshelf.ui.components.BookShelfTopBar
 import kz.mitu.bookshelf.ui.theme.BookShelfTheme
 
@@ -39,12 +47,25 @@ fun SettingsScreen(
     darkTheme: Boolean?,
     sortOption: SortOption,
     bookCount: Int,
+    reminderEnabled: Boolean,
     onDarkThemeChange: (Boolean?) -> Unit,
     onSortOptionChange: (SortOption) -> Unit,
+    onReminderEnabledChange: (Boolean) -> Unit,
     onResetClick: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val permissionDeniedText = stringResource(R.string.reminder_permission_denied)
+    val requestNotificationPermission = rememberNotificationPermissionRequest { granted ->
+        if (granted) {
+            onReminderEnabledChange(true)
+        } else {
+            scope.launch { snackbarHostState.showSnackbar(permissionDeniedText) }
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -52,7 +73,8 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings),
                 onBackClick = onBackClick
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -84,6 +106,18 @@ fun SettingsScreen(
                     )
                 }
             }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+            SectionTitle(text = stringResource(R.string.settings_reminders))
+            SwitchRow(
+                title = stringResource(R.string.settings_reminder_daily),
+                subtitle = stringResource(R.string.settings_reminder_hint),
+                checked = reminderEnabled,
+                onCheckedChange = { enabled ->
+                    if (enabled) requestNotificationPermission() else onReminderEnabledChange(false)
+                }
+            )
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
@@ -136,6 +170,32 @@ private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
+@Composable
+private fun SwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun SettingsScreenPreview() {
@@ -144,8 +204,10 @@ private fun SettingsScreenPreview() {
             darkTheme = null,
             sortOption = SortOption.RECENTLY_ADDED,
             bookCount = 6,
+            reminderEnabled = true,
             onDarkThemeChange = {},
             onSortOptionChange = {},
+            onReminderEnabledChange = {},
             onResetClick = {},
             onBackClick = {}
         )

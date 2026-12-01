@@ -131,8 +131,10 @@ fun AppNavHost(
                 darkTheme = state.darkTheme,
                 sortOption = state.sortOption,
                 bookCount = state.bookCount,
+                reminderEnabled = state.reminderEnabled,
                 onDarkThemeChange = viewModel::onDarkThemeChange,
                 onSortOptionChange = viewModel::onSortOptionChange,
+                onReminderEnabledChange = viewModel::onReminderEnabledChange,
                 onResetClick = viewModel::onResetSettings,
                 onBackClick = { navController.popBackStack() }
             )
