@@ -20,6 +20,7 @@ import kz.mitu.bookshelf.ui.screens.home.HomeScreen
 import kz.mitu.bookshelf.ui.screens.home.HomeViewModel
 import kz.mitu.bookshelf.ui.screens.online.OnlineSearchScreen
 import kz.mitu.bookshelf.ui.screens.online.OnlineSearchViewModel
+import kz.mitu.bookshelf.ui.screens.settings.BackupViewModel
 import kz.mitu.bookshelf.ui.screens.settings.SettingsScreen
 import kz.mitu.bookshelf.ui.screens.settings.SettingsViewModel
 import kz.mitu.bookshelf.ui.screens.stats.StatsScreen
@@ -126,15 +127,22 @@ fun AppNavHost(
         composable(Screen.Settings.route) {
             val viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
             val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val backupViewModel: BackupViewModel = viewModel(factory = BackupViewModel.Factory)
+            val backupState by backupViewModel.uiState.collectAsStateWithLifecycle()
 
             SettingsScreen(
                 darkTheme = state.darkTheme,
                 sortOption = state.sortOption,
                 bookCount = state.bookCount,
                 reminderEnabled = state.reminderEnabled,
+                isBackupWorking = backupState.isWorking,
+                backupMessage = backupState.message,
                 onDarkThemeChange = viewModel::onDarkThemeChange,
                 onSortOptionChange = viewModel::onSortOptionChange,
                 onReminderEnabledChange = viewModel::onReminderEnabledChange,
+                onExportLibrary = backupViewModel::exportLibrary,
+                onImportLibrary = backupViewModel::importLibrary,
+                onBackupMessageShown = backupViewModel::onMessageShown,
                 onResetClick = viewModel::onResetSettings,
                 onBackClick = { navController.popBackStack() }
             )

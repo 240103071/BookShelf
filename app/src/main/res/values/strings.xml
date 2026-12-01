@@ -69,6 +69,21 @@
     <string name="settings_reminder_daily">Daily reading reminder</string>
     <string name="settings_reminder_hint">One notification a day about your books</string>
     <string name="reminder_permission_denied">Allow notifications to get reading reminders</string>
+    <string name="backup_hint">Save your books to a JSON file or load them from one.</string>
+    <string name="export_library">Export library</string>
+    <string name="import_library">Import library</string>
+    <plurals name="backup_exported">
+        <item quantity="one">%d book exported</item>
+        <item quantity="other">%d books exported</item>
+    </plurals>
+    <plurals name="backup_imported">
+        <item quantity="one">%d book imported</item>
+        <item quantity="other">%d books imported</item>
+    </plurals>
+    <string name="backup_imported_skipped">Imported: %1$d. Already in library: %2$d.</string>
+    <string name="backup_export_failed">Could not save the file. Please try again.</string>
+    <string name="backup_import_failed">Could not read the file. Please try again.</string>
+    <string name="backup_invalid_file">This file is not a BookShelf backup.</string>
 
     <string name="add_to_library">Add to library</string>
     <string name="in_library">In library</string>
