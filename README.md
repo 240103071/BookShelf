@@ -1,6 +1,6 @@
 # BookShelf
 
-A personal library app for Android. Users keep a list of their books, track what they want to read, are reading and have finished, rate books, and see reading statistics.
+A personal library app for Android. Users keep a list of their books, track what they want to read, are reading and have finished, rate books, see reading statistics, find new books online, get a daily reading reminder and back up their library to a file.
 
 Built with **Kotlin** and **Jetpack Compose**, using the **MVVM** architecture.
 
@@ -8,8 +8,8 @@ Built with **Kotlin** and **Jetpack Compose**, using the **MVVM** architecture.
 
 | Name | Responsibility |
 |---|---|
-| Dinislam Kadyr | Data layer (Book model, BookRepository), ViewModels, navigation routes, unit tests. Local storage with Room and DataStore, Settings screen |
-| Adilzhan Baktybayev | UI layer: theme, reusable components, all screens, connecting screens to ViewModels and navigation. Online book search with Retrofit (Open Library API) |
+| Dinislam Kadyr | Data layer (Book model, BookRepository), ViewModels, navigation routes, unit tests. Local storage with Room and DataStore, Settings screen. Daily reading reminder with WorkManager and notifications |
+| Adilzhan Baktybayev | UI layer: theme, reusable components, all screens, connecting screens to ViewModels and navigation. Online book search with Retrofit (Open Library API). Library export and import to a JSON file, reminder switch in Settings, README |
 
 ## Main features
 
@@ -22,6 +22,22 @@ Built with **Kotlin** and **Jetpack Compose**, using the **MVVM** architecture.
 - Light and dark theme, saved in **Settings**
 - Books and settings are **saved on the device** and stay after the app is closed
 - **Find books online** (Open Library API) and add them to your library
+- **Daily reading reminder**: a notification once a day, turned on in Settings
+- **Export and import** the library as a JSON file
+
+## Technologies
+
+| Area | Libraries |
+|---|---|
+| Language and UI | Kotlin, Jetpack Compose, Material 3 |
+| Architecture | MVVM, ViewModel, StateFlow, Kotlin Coroutines and Flow |
+| Navigation | Navigation Compose |
+| Local storage | Room, DataStore Preferences |
+| Network | Retrofit, Gson, OkHttp |
+| Images | Coil |
+| Background work | WorkManager, notifications |
+| Files | Storage Access Framework (SAF), Gson |
+| Tests | JUnit 4, kotlinx-coroutines-test, fake repositories |
 
 ## Architecture (MVVM)
 
@@ -31,6 +47,9 @@ data/
   local/        BookEntity, BookDao, BookDatabase (Room)
   repository/   BookRepository (interface), RoomBookRepository
   settings/     SettingsRepository (DataStore)
+  remote/       OpenLibraryApi, RetrofitClient, DTO classes
+  backup/       LibraryBackup (JSON), BackupRepository (files)
+reminder/       ReadingReminderWorker, ReminderScheduler, notifications
 ui/
   theme/        colors, typography, shapes
   components/   reusable composables (BookCard, BookCover, RatingBar, SearchField, ...)
@@ -64,6 +83,21 @@ ui/screens/online/ OnlineSearchViewModel (StateFlow) and OnlineSearchScreen
 - **UI states**: `Loading` (progress indicator), `Success` (list of books), `Empty` (no results), `Error` (message + **Retry** button).
 - **Coil** loads the cover images from `covers.openlibrary.org`.
 - **Add to library** saves an online book to the local Room database.
+
+## Advanced features
+
+### Daily reading reminder (WorkManager)
+
+- `ReminderScheduler` plans a `PeriodicWorkRequest` once every 24 hours.
+- `ReadingReminderWorker` counts the books with the status *Reading* in Room and shows a notification.
+- The switch in **Settings** turns the reminder on or off. On Android 13+ the app first asks for the notification permission. The choice is saved in DataStore.
+
+### Export and import (File Storage)
+
+- **Export library** opens the system file picker (`CreateDocument`) and saves all books to a JSON file.
+- **Import library** opens a JSON file (`OpenDocument`) and adds its books to Room through `BookRepository`. Books that are already in the library are skipped.
+- `LibraryBackup` writes and reads the JSON with Gson. A wrong file shows the message "This file is not a BookShelf backup."
+- `BackupViewModel` keeps the state in a `StateFlow`: a progress bar while working, then a Snackbar with the result, for example "12 books exported".
 
 ## Navigation
 
