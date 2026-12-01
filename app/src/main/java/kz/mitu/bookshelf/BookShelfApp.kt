@@ -6,6 +6,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kz.mitu.bookshelf.data.backup.BackupRepository
+import kz.mitu.bookshelf.data.backup.FileBackupRepository
+import kz.mitu.bookshelf.data.backup.LibraryBackup
 import kz.mitu.bookshelf.data.local.BookDatabase
 import kz.mitu.bookshelf.data.repository.BookRepository
 import kz.mitu.bookshelf.data.repository.RoomBookRepository
@@ -25,6 +28,10 @@ class BookShelfApp : Application() {
     val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(this) }
 
     val reminderScheduler: ReminderScheduler by lazy { WorkManagerReminderScheduler(this) }
+
+    val backupRepository: BackupRepository by lazy {
+        FileBackupRepository(contentResolver, LibraryBackup(bookRepository))
+    }
 
     override fun onCreate() {
         super.onCreate()
